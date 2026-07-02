@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+const mongoose = require('mongoose');
 
 const taskSchema = new mongoose.Schema(
   {
@@ -36,11 +36,7 @@ const taskSchema = new mongoose.Schema(
       default: null,
     },
   },
-  {
-    timestamps: true, // adds createdAt & updatedAt automatically
-  }
+  { timestamps: true }
 );
 
-const Task = mongoose.model('Task', taskSchema);
-
-export default Task;
+module.exports = mongoose.model('Task', taskSchema);

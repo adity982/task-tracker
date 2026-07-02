@@ -1,16 +1,14 @@
-import express from 'express';
-import cors from 'cors';
-import dotenv from 'dotenv';
-import connectDB from './config/db.js';
-import taskRoutes from './routes/taskRoutes.js';
-import { notFound, errorHandler } from './middleware/errorHandler.js';
+const express = require('express');
+const cors = require('cors');
+const dotenv = require('dotenv');
+const connectDB = require('./config/db');
+const taskRoutes = require('./routes/taskRoutes');
+const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 dotenv.config();
 
 const app = express();
 
-// ----- Middleware -----
-// CORS: in production, lock this down to your deployed frontend URL
 const allowedOrigin = process.env.CLIENT_URL || '*';
 app.use(
   cors({
@@ -19,21 +17,28 @@ app.use(
 );
 app.use(express.json());
 
-// ----- Routes -----
+let isConnected = false;
+app.use(async (req, res, next) => {
+  if (!isConnected) {
+    await connectDB();
+    isConnected = true;
+  }
+  next();
+});
+
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', uptime: process.uptime() });
 });
 app.use('/api/tasks', taskRoutes);
 
-// ----- Error handling (must come after routes) -----
 app.use(notFound);
 app.use(errorHandler);
 
-// ----- Start -----
-const PORT = process.env.PORT || 5000;
-
-connectDB().then(() => {
+if (!process.env.VERCEL) {
+  const PORT = process.env.PORT || 5000;
   app.listen(PORT, () => {
-    console.log(`✅ Server running on port ${PORT}`);
+    console.log(`Server running on port ${PORT}`);
   });
-});
+}
+
+module.exports = app;
