@@ -2,6 +2,12 @@
 
 A full-stack task tracker built with **MongoDB, Express.js, React, and Node.js**, demonstrating CRUD operations, REST API design, form validation, and responsive UI with dynamic (no-refresh) updates.
 
+## Live Demo
+
+- **Frontend:** https://task-tracker-ugl4.vercel.app
+- **Backend API:** https://task-tracker-rho-topaz.vercel.app/api
+- **Database:** MongoDB Atlas (M0 Free Tier)
+
 ## Features
 
 **Core (mandatory)**
@@ -21,17 +27,25 @@ A full-stack task tracker built with **MongoDB, Express.js, React, and Node.js**
 - One-click status toggle, overdue highlighting, progress ring, loading skeletons, empty states
 - Centralized error-handling middleware; sort-field whitelisting
 
-## Project structure
+## Tech Stack
+
+- **Frontend:** React.js (Vite)
+- **Backend:** Node.js + Express.js
+- **Database:** MongoDB (Mongoose ODM)
+- **Deployment:** Vercel (frontend + backend), MongoDB Atlas (database)
+
+## Project Structure
 
 ```
 task-tracker/
 ├── backend/
-│   ├── server.js                  # Express app entry, middleware, route mounting
-│   ├── config/db.js               # MongoDB connection
-│   ├── models/Task.js             # Mongoose schema + validation rules
+│   ├── server.js                      # Express app entry, middleware, route mounting
+│   ├── vercel.json                    # Vercel serverless config
+│   ├── config/db.js                   # MongoDB connection (cached for serverless)
+│   ├── models/Task.js                 # Mongoose schema + validation rules
 │   ├── controllers/taskController.js  # CRUD logic, filtering, sorting
-│   ├── routes/taskRoutes.js       # REST route definitions
-│   ├── middleware/errorHandler.js # 404 + centralized error handling
+│   ├── routes/taskRoutes.js           # REST route definitions
+│   ├── middleware/errorHandler.js     # 404 + centralized error handling
 │   └── .env.example
 └── frontend/
     ├── index.html
@@ -39,20 +53,20 @@ task-tracker/
     ├── .env.example
     └── src/
         ├── main.jsx
-        ├── App.jsx                # State owner, CRUD orchestration
-        ├── index.css              # Design tokens + all styles
-        ├── api/tasks.js           # API service layer (fetch wrapper)
+        ├── App.jsx                    # State owner, CRUD orchestration
+        ├── index.css                  # Design tokens + all styles
+        ├── api/tasks.js               # API service layer (fetch wrapper)
         └── components/
-            ├── TaskForm.jsx       # Create + edit with validation
-            ├── FilterBar.jsx      # Filter + sort controls
-            ├── TaskList.jsx       # List, loading, empty states
-            ├── TaskItem.jsx       # Task card
-            └── Toast.jsx          # Notifications
+            ├── TaskForm.jsx           # Create + edit with validation
+            ├── FilterBar.jsx          # Filter + sort controls
+            ├── TaskList.jsx           # List, loading, empty states
+            ├── TaskItem.jsx           # Task card
+            └── Toast.jsx              # Notifications
 ```
 
-## API reference
+## API Reference
 
-Base URL: `/api`
+Base URL: `https://task-tracker-rho-topaz.vercel.app/api`
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
@@ -63,12 +77,12 @@ Base URL: `/api`
 | PUT | `/tasks/:id` | Update a task |
 | DELETE | `/tasks/:id` | Delete a task |
 
-**Task shape**
+**Task Schema**
 
 ```json
 {
-  "title": "string (required, 3–100 chars)",
-  "description": "string (optional, ≤500 chars)",
+  "title": "string (required, 3-100 chars)",
+  "description": "string (optional, max 500 chars)",
   "status": "pending | in-progress | completed",
   "priority": "low | medium | high",
   "dueDate": "ISO date or null"
@@ -77,9 +91,7 @@ Base URL: `/api`
 
 All responses follow `{ "success": true|false, "data"|"message": ... }`.
 
----
-
-## Running locally
+## Running Locally
 
 **Prerequisites:** Node 18+, a MongoDB connection string (free MongoDB Atlas cluster works).
 
@@ -100,6 +112,3 @@ cp .env.example .env        # VITE_API_URL=http://localhost:5000/api
 npm install
 npm run dev                 # opens http://localhost:5173
 ```
-
----
-
